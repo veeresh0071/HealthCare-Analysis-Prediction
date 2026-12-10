@@ -1,0 +1,252 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Healthcare ML Prediction</title>
+
+<style>
+* {
+    box-sizing: border-box;
+    font-family: Arial, sans-serif;
+}
+
+body {
+    margin: 0;
+    background: #f1f5f9;
+    color: #1e293b;
+}
+
+.container {
+    max-width: 750px;
+    margin: 45px auto;
+    padding: 30px;
+    background: white;
+    border-radius: 15px;
+    box-shadow: 0 5px 25px #00000010;
+}
+
+h1 {
+    text-align: center;
+    color: #2563eb;
+}
+
+.subtitle {
+    text-align: center;
+    color: #64748b;
+    margin-bottom: 30px;
+}
+
+.form-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 18px;
+}
+
+label {
+    display: block;
+    margin-bottom: 7px;
+    font-weight: bold;
+}
+
+input, select {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #cbd5e1;
+    border-radius: 7px;
+}
+
+button {
+    width: 100%;
+    margin-top: 25px;
+    padding: 14px;
+    background: #2563eb;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-size: 16px;
+    cursor: pointer;
+}
+
+button:hover {
+    background: #1d4ed8;
+}
+
+#result {
+    display: none;
+    margin-top: 25px;
+    padding: 20px;
+    border-radius: 8px;
+    background: #eff6ff;
+    text-align: center;
+}
+
+#notice {
+    margin-top: 20px;
+    color: #b45309;
+    font-size: 13px;
+    text-align: center;
+}
+
+@media(max-width: 600px) {
+    .container {
+        margin: 15px;
+        padding: 20px;
+    }
+
+    .form-grid {
+        grid-template-columns: 1fr;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>Healthcare ML Prediction</h1>
+
+    <p class="subtitle">
+        Machine Learning API Demonstration
+    </p>
+
+    <form id="predictionForm">
+
+        <div class="form-grid">
+
+            <div>
+                <label>Age</label>
+                <input type="number" id="age"
+                       min="0" max="120" required>
+            </div>
+
+            <div>
+                <label>Gender</label>
+                <select id="gender" required>
+                    <option value="Male">Male</option>
+                    <option value="Female">Female</option>
+                </select>
+            </div>
+
+            <div>
+                <label>Blood Type</label>
+                <select id="blood_type" required>
+                    <option>A+</option>
+                    <option>A-</option>
+                    <option>B+</option>
+                    <option>B-</option>
+                    <option>AB+</option>
+                    <option>AB-</option>
+                    <option>O+</option>
+                    <option>O-</option>
+                </select>
+            </div>
+
+            <div>
+                <label>Admission Type</label>
+                <select id="admission_type" required>
+                    <option>Emergency</option>
+                    <option>Elective</option>
+                    <option>Urgent</option>
+                </select>
+            </div>
+
+            <div>
+                <label>Billing Amount</label>
+                <input type="number" id="billing_amount"
+                       step="0.01" required>
+            </div>
+
+            <div>
+                <label>Insurance Provider</label>
+                <select id="insurance_provider" required>
+                    <option>Cigna</option>
+                    <option>Medicare</option>
+                    <option>UnitedHealthcare</option>
+                    <option>Blue Cross</option>
+                    <option>Aetna</option>
+                </select>
+            </div>
+
+        </div>
+
+        <button type="submit" id="submitButton">
+            Predict
+        </button>
+
+    </form>
+
+    <div id="result">
+        <h3>Prediction Result</h3>
+        <h2 id="prediction"></h2>
+    </div>
+
+    <p id="notice">
+        Educational demonstration only. Not a medical diagnosis.
+    </p>
+
+</div>
+
+<script>
+const form = document.getElementById("predictionForm");
+
+form.addEventListener("submit", async function(event) {
+
+    event.preventDefault();
+
+    const button = document.getElementById("submitButton");
+    const result = document.getElementById("result");
+
+    button.disabled = true;
+    button.textContent = "Predicting...";
+    result.style.display = "none";
+
+    const patient = {
+        age: Number(document.getElementById("age").value),
+        gender: document.getElementById("gender").value,
+        blood_type: document.getElementById("blood_type").value,
+        admission_type: document.getElementById("admission_type").value,
+        billing_amount: Number(document.getElementById("billing_amount").value),
+        insurance_provider: document.getElementById("insurance_provider").value
+    };
+
+    try {
+
+        const response = await fetch("/predict", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify(patient)
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            throw new Error(data.detail || "Prediction failed");
+        }
+
+        document.getElementById("prediction").textContent =
+            data.predicted_medical_condition;
+
+        result.style.display = "block";
+
+    } catch(error) {
+
+        alert("Error: " + error.message);
+
+    } finally {
+
+        button.disabled = false;
+        button.textContent = "Predict";
+
+    }
+
+});
+</script>
+
+</body>
+</html>
